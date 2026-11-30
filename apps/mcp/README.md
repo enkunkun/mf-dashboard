@@ -14,6 +14,18 @@ pnpm --filter @mf-dashboard/mcp build
 
 ビルド後のエントリーポイントは `apps/mcp/dist/index.cjs`。
 
+## HTTP モード
+
+`MCP_TRANSPORT=http` を指定すると、stdio の代わりに Streamable HTTP（stateless）で `/mcp` を提供する。ポートは `MCP_PORT`（既定 8780）。ヘルスチェックは `GET /healthz`。
+
+```bash
+DB_PATH=/absolute/path/to/mf-dashboard/data/moneyforward.db \
+MCP_TRANSPORT=http MCP_PORT=8780 \
+  node apps/mcp/dist/index.cjs
+```
+
+サーバー自体は認証を行わない。HTTP で公開する場合は、必ず認証付きのリバースプロキシ（Cloudflare Access 等）を前段に置き、ポートを直接公開しないこと。コンテナイメージは `docker/mcp/Dockerfile` でビルドできる。
+
 ## Codex での設定
 
 次の例ではデモ DB を使用する。`/absolute/path/to/mf-dashboard` は、このリポジトリの絶対パスに置き換える。

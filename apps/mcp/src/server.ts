@@ -70,6 +70,11 @@ export function createMcpServer(db: Db, initialGroupId: string) {
   return server;
 }
 
+export async function createCurrentMcpServer(db: Db) {
+  const group = await getRequiredCurrentGroup(db);
+  return createMcpServer(db, group.id);
+}
+
 export async function startMcpServer(db: Db, transport: Parameters<McpServer["connect"]>[0]) {
   const group = await getRequiredCurrentGroup(db);
   const server = createMcpServer(db, group.id);
