@@ -104,6 +104,7 @@ export interface AccountStatus {
   url: string;
   totalAssets: number;
   scheduledWithdrawalAmount?: number;
+  scheduledWithdrawalDate?: string | null;
   scheduledWithdrawalConfirmed?: boolean;
   errorMessage?: string;
 }

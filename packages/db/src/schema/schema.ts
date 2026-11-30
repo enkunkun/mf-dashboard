@@ -83,6 +83,7 @@ export const accountStatuses = sqliteTable("account_statuses", {
   lastUpdated: text("last_updated"), // ISO 8601形式
   totalAssets: integer("total_assets").default(0), // /accountsページから取得した資産額
   scheduledWithdrawalAmount: integer("scheduled_withdrawal_amount"),
+  scheduledWithdrawalDate: text("scheduled_withdrawal_date"), // ISO 8601 (yyyy-mm-dd)
   scheduledWithdrawalConfirmed: integer("scheduled_withdrawal_confirmed", { mode: "boolean" })
     .notNull()
     .default(false),

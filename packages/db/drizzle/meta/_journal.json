@@ -36,6 +36,13 @@
       "when": 1786339953751,
       "tag": "0004_short_thunderbolt",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796045523086,
+      "tag": "0005_add_scheduled_withdrawal_date",
+      "breakpoints": true
     }
   ]
 }

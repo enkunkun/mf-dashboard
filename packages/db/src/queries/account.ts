@@ -79,6 +79,7 @@ export async function getAccountsWithAssets(groupIdParam?: string, db: Db = getD
       lastUpdated: schema.accountStatuses.lastUpdated,
       totalAssets: schema.accountStatuses.totalAssets,
       scheduledWithdrawalAmount: schema.accountStatuses.scheduledWithdrawalAmount,
+      scheduledWithdrawalDate: schema.accountStatuses.scheduledWithdrawalDate,
       scheduledWithdrawalConfirmed: schema.accountStatuses.scheduledWithdrawalConfirmed,
       categoryId: schema.accounts.categoryId,
       categoryName: schema.institutionCategories.name,
@@ -164,9 +165,10 @@ export async function getAccountByMfId(mfId: string, groupIdParam?: string, db: 
 
 type AccountWithCategory = Omit<
   Awaited<ReturnType<typeof getAccountsWithAssets>>[number],
-  "scheduledWithdrawalAmount" | "scheduledWithdrawalConfirmed"
+  "scheduledWithdrawalAmount" | "scheduledWithdrawalDate" | "scheduledWithdrawalConfirmed"
 > & {
   scheduledWithdrawalAmount?: number | null;
+  scheduledWithdrawalDate?: string | null;
   scheduledWithdrawalConfirmed?: boolean | null;
 };
 

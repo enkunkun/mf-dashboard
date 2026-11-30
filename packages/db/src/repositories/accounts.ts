@@ -207,6 +207,7 @@ export async function saveAccountStatuses(
       .update(schema.accountStatuses)
       .set({
         scheduledWithdrawalAmount: status.scheduledWithdrawalAmount,
+        scheduledWithdrawalDate: status.scheduledWithdrawalDate ?? null,
         scheduledWithdrawalConfirmed: status.scheduledWithdrawalConfirmed ?? false,
         updatedAt: timestamp,
       })
