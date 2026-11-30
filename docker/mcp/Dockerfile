@@ -4,7 +4,8 @@ ENV PNPM_HOME=/pnpm \
     COREPACK_HOME=/pnpm/corepack \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     PATH=/pnpm:$PATH \
-    HOME=/home/node
+    HOME=/home/node \
+    npm_config_verify_deps_before_run=false
 
 RUN mkdir -p /pnpm \
     && corepack enable \
@@ -18,9 +19,12 @@ COPY packages/date-utils/package.json ./packages/date-utils/
 COPY packages/meta/package.json ./packages/meta/
 COPY packages/analytics/package.json ./packages/analytics/
 
+# Full install (including devDependencies): the build step needs tsdown.
+# --ignore-scripts also skips the root postinstall, which belongs to the
+# crawler (playwright) and is unrelated to this image.
 RUN package_manager=$(node -p "require('./package.json').packageManager") \
     && corepack prepare "$package_manager" --activate \
-    && pnpm install --frozen-lockfile --prod --filter "@mf-dashboard/mcp..." --ignore-scripts \
+    && pnpm install --frozen-lockfile --filter "@mf-dashboard/mcp..." --ignore-scripts \
     && rm -rf /pnpm/store /var/lib/apt/lists/*
 
 COPY . .
