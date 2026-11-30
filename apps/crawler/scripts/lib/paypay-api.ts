@@ -11,6 +11,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { parseWalletBilling, type PayPayBilling } from "../../src/paypay-billing.js";
 import {
   PAYPAY_DIR,
   TOKENS_PATH,
@@ -18,6 +19,8 @@ import {
   resolveTokens,
   type Tokens,
 } from "./paypay-tokens.js";
+
+export type { PayPayBilling };
 
 export { PAYPAY_DIR, persistTokens, resolveTokens, TOKENS_PATH, type Tokens };
 
@@ -27,11 +30,19 @@ export const ORIGIN = "https://app4.paypay.ne.jp";
 export const CLIENT_ID = "pay2-mobile-app-client";
 export const REDIRECT_URI = "paypay://oauth2/callback";
 
+/**
+ * アプリの版数。サーバ側の最低版数が上がると旧版は HTTP 200 のまま
+ * resultCode "S1000" (!! Need setting App Store Url !!) を返す。
+ * 2026-11-11 に下限が 5.72.2 になり、5.69.0 固定だったこのクライアントは
+ * 静かに壊れた。下限がまた上がったら PAYPAY_CLIENT_VERSION で差し替える。
+ */
+export const CLIENT_VERSION = process.env.PAYPAY_CLIENT_VERSION ?? "5.72.2";
+
 /** アプリの PayPayHttpHeaderFactory と同じヘッダ。Is-Emulator は自己申告できる。 */
 export const baseHeaders = (): Record<string, string> => ({
-  "User-Agent": "PaypayApp/5.69.0 Android17",
+  "User-Agent": `PaypayApp/${CLIENT_VERSION} Android17`,
   "Client-Type": "PAYPAYAPP",
-  "Client-Version": "5.69.0",
+  "Client-Version": CLIENT_VERSION,
   "Client-OS-Type": "ANDROID",
   "Client-OS-Version": "17.0.0",
   "Client-Mode": "PRODUCTION",
@@ -94,12 +105,26 @@ async function authHeaders(): Promise<Record<string, string>> {
   return { ...baseHeaders(), Authorization: `Bearer ${await accessToken()}` };
 }
 
+/**
+ * BFF の resultCode を確認する。HTTP 200 でも S0000 以外は失敗であり、
+ * 見逃すと「空の結果」として静かに壊れる (2026-11 の版数下限変更がそれ)。
+ */
+export function assertBffOk(body: unknown, operation: string): void {
+  const header = (body as { header?: { resultCode?: string; resultMessage?: string } })?.header;
+  if (header?.resultCode !== "S0000") {
+    throw new Error(
+      `${operation} 失敗: resultCode=${header?.resultCode ?? "(none)"} ${header?.resultMessage ?? ""} ${JSON.stringify(body).slice(0, 200)}`,
+    );
+  }
+}
+
 /** 取引履歴レポートの一覧（新しい順ではないので呼び出し側で並べる）。 */
 export async function listReports(): Promise<Report[]> {
   const res = await fetch(`${ORIGIN}/bff/v1/getTransactionReportList`, {
     headers: await authHeaders(),
   });
   const body = (await res.json()) as { payload?: { reports?: Report[] } };
+  assertBffOk(body, "getTransactionReportList");
   return body.payload?.reports ?? [];
 }
 
@@ -116,9 +141,7 @@ export async function generateReport(targetFrom: string, targetTo: string): Prom
   const body = (await res.json()) as {
     header?: { resultCode?: string; resultMessage?: string };
   };
-  if (body.header?.resultCode !== "S0000") {
-    throw new Error(`generateTransactionReport 失敗: ${JSON.stringify(body).slice(0, 300)}`);
-  }
+  assertBffOk(body, "generateTransactionReport");
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -165,6 +188,7 @@ export async function downloadReport(fileKey: string): Promise<Buffer> {
     },
   );
   const body = (await res.json()) as { payload?: { url?: string } };
+  assertBffOk(body, "downloadTransactionReport");
   const url = body.payload?.url;
   if (!url)
     throw new Error(
@@ -193,4 +217,18 @@ export async function fetchReportCsv(options: {
   const file = path.resolve(outDir, options.fileName ?? `paypay_${from}_${to}.csv`);
   fs.writeFileSync(file, csv);
   return { file, bytes: csv.length, report };
+}
+
+/**
+ * ウォレット表示から PayPayカードの請求情報 (BILLING 欄) を取得する。
+ * 請求専用 API は無く、アプリのカードウィジェットが表示用に持っている値を読む。
+ * 欄が無い・文言が変わって読めない場合は undefined を返す (呼び出し側で検知する)。
+ */
+export async function getWalletBilling(): Promise<PayPayBilling | undefined> {
+  const res = await fetch(`${ORIGIN}/bff/v2/getWalletDisplayInfo?usingPaymentInfoV2=true`, {
+    headers: await authHeaders(),
+  });
+  const body = (await res.json()) as { payload?: unknown };
+  assertBffOk(body, "getWalletDisplayInfo");
+  return parseWalletBilling(body.payload);
 }
