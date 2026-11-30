@@ -90,9 +90,7 @@
       "indexes": {
         "account_statuses_account_id_unique": {
           "name": "account_statuses_account_id_unique",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": true
         }
       },
@@ -101,12 +99,8 @@
           "name": "account_statuses_account_id_accounts_id_fk",
           "tableFrom": "account_statuses",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -186,16 +180,12 @@
       "indexes": {
         "accounts_mf_id_unique": {
           "name": "accounts_mf_id_unique",
-          "columns": [
-            "mf_id"
-          ],
+          "columns": ["mf_id"],
           "isUnique": true
         },
         "accounts_category_id_idx": {
           "name": "accounts_category_id_idx",
-          "columns": [
-            "category_id"
-          ],
+          "columns": ["category_id"],
           "isUnique": false
         }
       },
@@ -204,12 +194,8 @@
           "name": "accounts_category_id_institution_categories_id_fk",
           "tableFrom": "accounts",
           "tableTo": "institution_categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -309,17 +295,12 @@
       "indexes": {
         "analytics_reports_group_date_idx": {
           "name": "analytics_reports_group_date_idx",
-          "columns": [
-            "group_id",
-            "date"
-          ],
+          "columns": ["group_id", "date"],
           "isUnique": true
         },
         "analytics_reports_group_id_idx": {
           "name": "analytics_reports_group_id_idx",
-          "columns": [
-            "group_id"
-          ],
+          "columns": ["group_id"],
           "isUnique": false
         }
       },
@@ -328,12 +309,8 @@
           "name": "analytics_reports_group_id_groups_id_fk",
           "tableFrom": "analytics_reports",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -377,9 +354,7 @@
       "indexes": {
         "asset_categories_name_unique": {
           "name": "asset_categories_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -445,17 +420,12 @@
       "indexes": {
         "asset_history_group_date_idx": {
           "name": "asset_history_group_date_idx",
-          "columns": [
-            "group_id",
-            "date"
-          ],
+          "columns": ["group_id", "date"],
           "isUnique": true
         },
         "asset_history_group_id_idx": {
           "name": "asset_history_group_id_idx",
-          "columns": [
-            "group_id"
-          ],
+          "columns": ["group_id"],
           "isUnique": false
         }
       },
@@ -464,12 +434,8 @@
           "name": "asset_history_group_id_groups_id_fk",
           "tableFrom": "asset_history",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -528,10 +494,7 @@
       "indexes": {
         "asset_history_categories_history_category_idx": {
           "name": "asset_history_categories_history_category_idx",
-          "columns": [
-            "asset_history_id",
-            "category_name"
-          ],
+          "columns": ["asset_history_id", "category_name"],
           "isUnique": true
         }
       },
@@ -540,12 +503,8 @@
           "name": "asset_history_categories_asset_history_id_asset_history_id_fk",
           "tableFrom": "asset_history_categories",
           "tableTo": "asset_history",
-          "columnsFrom": [
-            "asset_history_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["asset_history_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -610,18 +569,12 @@
       "indexes": {
         "bank_forecast_dismissals_candidate_idx": {
           "name": "bank_forecast_dismissals_candidate_idx",
-          "columns": [
-            "account_id",
-            "direction",
-            "recurring_identity"
-          ],
+          "columns": ["account_id", "direction", "recurring_identity"],
           "isUnique": true
         },
         "bank_forecast_dismissals_account_id_idx": {
           "name": "bank_forecast_dismissals_account_id_idx",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -630,12 +583,8 @@
           "name": "bank_forecast_dismissals_account_id_accounts_id_fk",
           "tableFrom": "bank_forecast_dismissals",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -714,11 +663,7 @@
       "indexes": {
         "bank_forecast_manual_events_group_account_date_idx": {
           "name": "bank_forecast_manual_events_group_account_date_idx",
-          "columns": [
-            "group_id",
-            "account_id",
-            "date"
-          ],
+          "columns": ["group_id", "account_id", "date"],
           "isUnique": false
         }
       },
@@ -727,12 +672,8 @@
           "name": "bank_forecast_manual_events_group_id_groups_id_fk",
           "tableFrom": "bank_forecast_manual_events",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -740,12 +681,8 @@
           "name": "bank_forecast_manual_events_account_id_accounts_id_fk",
           "tableFrom": "bank_forecast_manual_events",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -810,9 +747,7 @@
       "indexes": {
         "cash_flow_periods_month_idx": {
           "name": "cash_flow_periods_month_idx",
-          "columns": [
-            "month"
-          ],
+          "columns": ["month"],
           "isUnique": true
         }
       },
@@ -871,9 +806,7 @@
       "indexes": {
         "daily_snapshots_date_idx": {
           "name": "daily_snapshots_date_idx",
-          "columns": [
-            "date"
-          ],
+          "columns": ["date"],
           "isUnique": false
         }
       },
@@ -882,12 +815,8 @@
           "name": "daily_snapshots_group_id_groups_id_fk",
           "tableFrom": "daily_snapshots",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -938,24 +867,17 @@
       "indexes": {
         "group_accounts_group_account_idx": {
           "name": "group_accounts_group_account_idx",
-          "columns": [
-            "group_id",
-            "account_id"
-          ],
+          "columns": ["group_id", "account_id"],
           "isUnique": true
         },
         "group_accounts_group_id_idx": {
           "name": "group_accounts_group_id_idx",
-          "columns": [
-            "group_id"
-          ],
+          "columns": ["group_id"],
           "isUnique": false
         },
         "group_accounts_account_id_idx": {
           "name": "group_accounts_account_id_idx",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -964,12 +886,8 @@
           "name": "group_accounts_group_id_groups_id_fk",
           "tableFrom": "group_accounts",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -977,12 +895,8 @@
           "name": "group_accounts_account_id_accounts_id_fk",
           "tableFrom": "group_accounts",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1135,10 +1049,7 @@
       "indexes": {
         "holding_values_holding_snapshot_idx": {
           "name": "holding_values_holding_snapshot_idx",
-          "columns": [
-            "holding_id",
-            "snapshot_id"
-          ],
+          "columns": ["holding_id", "snapshot_id"],
           "isUnique": true
         }
       },
@@ -1147,12 +1058,8 @@
           "name": "holding_values_holding_id_holdings_id_fk",
           "tableFrom": "holding_values",
           "tableTo": "holdings",
-          "columnsFrom": [
-            "holding_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["holding_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1160,12 +1067,8 @@
           "name": "holding_values_snapshot_id_daily_snapshots_id_fk",
           "tableFrom": "holding_values",
           "tableTo": "daily_snapshots",
-          "columnsFrom": [
-            "snapshot_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["snapshot_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1259,16 +1162,12 @@
       "indexes": {
         "holdings_mf_id_unique": {
           "name": "holdings_mf_id_unique",
-          "columns": [
-            "mf_id"
-          ],
+          "columns": ["mf_id"],
           "isUnique": true
         },
         "holdings_account_id_idx": {
           "name": "holdings_account_id_idx",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -1277,12 +1176,8 @@
           "name": "holdings_account_id_accounts_id_fk",
           "tableFrom": "holdings",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1290,12 +1185,8 @@
           "name": "holdings_category_id_asset_categories_id_fk",
           "tableFrom": "holdings",
           "tableTo": "asset_categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1346,9 +1237,7 @@
       "indexes": {
         "institution_categories_name_unique": {
           "name": "institution_categories_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -1413,17 +1302,12 @@
       "indexes": {
         "spending_targets_group_category_idx": {
           "name": "spending_targets_group_category_idx",
-          "columns": [
-            "group_id",
-            "large_category_id"
-          ],
+          "columns": ["group_id", "large_category_id"],
           "isUnique": true
         },
         "spending_targets_group_id_idx": {
           "name": "spending_targets_group_id_idx",
-          "columns": [
-            "group_id"
-          ],
+          "columns": ["group_id"],
           "isUnique": false
         }
       },
@@ -1432,12 +1316,8 @@
           "name": "spending_targets_group_id_groups_id_fk",
           "tableFrom": "spending_targets",
           "tableTo": "groups",
-          "columnsFrom": [
-            "group_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["group_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1560,23 +1440,17 @@
       "indexes": {
         "transactions_mf_id_unique": {
           "name": "transactions_mf_id_unique",
-          "columns": [
-            "mf_id"
-          ],
+          "columns": ["mf_id"],
           "isUnique": true
         },
         "transactions_date_idx": {
           "name": "transactions_date_idx",
-          "columns": [
-            "date"
-          ],
+          "columns": ["date"],
           "isUnique": false
         },
         "transactions_account_id_idx": {
           "name": "transactions_account_id_idx",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -1585,12 +1459,8 @@
           "name": "transactions_account_id_accounts_id_fk",
           "tableFrom": "transactions",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1598,12 +1468,8 @@
           "name": "transactions_transfer_target_account_id_accounts_id_fk",
           "tableFrom": "transactions",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "transfer_target_account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["transfer_target_account_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
