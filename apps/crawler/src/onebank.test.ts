@@ -5,6 +5,7 @@ import {
   normalizeTimelinePage,
   parseAccounts,
   parseBalanceAmount,
+  resolveSyncedIdsPath,
   toOnebankDate,
 } from "./onebank.js";
 
@@ -222,5 +223,30 @@ describe("parseAccounts", () => {
   it("id の無い行は落とす", () => {
     expect(parseAccounts({ data: [{ type: "ai" }] })).toEqual([]);
     expect(parseAccounts({})).toEqual([]);
+  });
+});
+
+describe("resolveSyncedIdsPath", () => {
+  it("projectRoot/data/onebank-synced-ids.json を返す (paypay 等と同じ data/ 配下)", () => {
+    expect(resolveSyncedIdsPath("/srv/mf-dashboard")).toBe(
+      "/srv/mf-dashboard/data/onebank-synced-ids.json",
+    );
+  });
+
+  it("HOME や ONEBANK_DIR の影響を受けない", () => {
+    const home = process.env.HOME;
+    const dir = process.env.ONEBANK_DIR;
+    process.env.HOME = "/tmp/ephemeral-home";
+    process.env.ONEBANK_DIR = "/tmp/ephemeral-onebank";
+    try {
+      expect(resolveSyncedIdsPath("/srv/mf-dashboard")).toBe(
+        "/srv/mf-dashboard/data/onebank-synced-ids.json",
+      );
+    } finally {
+      if (home === undefined) delete process.env.HOME;
+      else process.env.HOME = home;
+      if (dir === undefined) delete process.env.ONEBANK_DIR;
+      else process.env.ONEBANK_DIR = dir;
+    }
   });
 });

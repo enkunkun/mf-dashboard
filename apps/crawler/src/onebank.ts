@@ -1,3 +1,5 @@
+import path from "node:path";
+
 /**
  * ワンバンク (SmartBank / 旧 B/43) API の応答を正規化する純粋ロジック。
  *
@@ -298,6 +300,15 @@ export function parseBalanceAmount(bodyRaw: unknown): number | null {
   const balanceObj = asRecord(body.balance);
   if (balanceObj) return pickNumber(balanceObj, ["amount", "value", "total"]);
   return null;
+}
+
+/**
+ * 取込済み台帳の置き場所。他の補助取得 (paypay 等) と同じく projectRoot/data
+ * 配下に固定する。コンテナでは ./data ボリュームの中なので、コンテナを
+ * 作り直しても台帳が残る。HOME や ONEBANK_DIR には依存しない。
+ */
+export function resolveSyncedIdsPath(projectRoot: string): string {
+  return path.resolve(projectRoot, "data", "onebank-synced-ids.json");
 }
 
 /** /v1/accounts の応答を口座一覧にする。 */

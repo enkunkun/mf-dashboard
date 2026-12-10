@@ -3,7 +3,7 @@
  *
  * paypay-import.ts の型: 取得は API (lib/onebank-api.ts) から直接行い、
  * 口座操作と明細登録は lib/mf-manual.ts の共通処理を使う。
- * 重複排除は balance_transaction の id を台帳 (ONEBANK_DIR/synced-ids.json) に持つ。
+ * 重複排除は balance_transaction の id を台帳 (data/onebank-synced-ids.json) に持つ。
  *
  * この処理は `onebank-sync.ts`（本番の定期取込）からも `runOnebankImport()` として呼ばれる。
  *
@@ -18,6 +18,7 @@ import { chromium } from "playwright";
 import { loginWithAuthState } from "../src/auth/login.js";
 import { createBrowserContext } from "../src/browser/context.js";
 import { getCsrfToken } from "../src/hooks/helpers.js";
+import { resolveSyncedIdsPath } from "../src/onebank.js";
 import type { OnebankEntry } from "../src/onebank.js";
 import {
   createCashFlow,
@@ -26,10 +27,10 @@ import {
   resolveSubAccountHash,
 } from "./lib/mf-manual.js";
 import { ACCOUNT_ID, createClient } from "./lib/onebank-api.js";
-import { ONEBANK_DIR } from "./lib/onebank-tokens.js";
 
 const ACCOUNT = { name: "ワンバンク AIカード", categoryLabel: "電子マネー・プリペイド" } as const;
-const syncedPath = path.resolve(ONEBANK_DIR, "synced-ids.json");
+const projectRoot = path.resolve(import.meta.dirname, "../../..");
+const syncedPath = resolveSyncedIdsPath(projectRoot);
 
 export type OnebankImportOptions = {
   /** 実際に MoneyForward へ登録する。false なら dry-run。 */
@@ -61,7 +62,7 @@ function loadSynced(): Set<string> {
 }
 
 function saveSynced(synced: Set<string>): void {
-  fs.mkdirSync(ONEBANK_DIR, { recursive: true });
+  fs.mkdirSync(path.dirname(syncedPath), { recursive: true });
   fs.writeFileSync(syncedPath, JSON.stringify([...synced], null, 2));
 }
 
