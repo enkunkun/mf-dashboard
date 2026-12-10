@@ -5,3 +5,4 @@
 20 7 * * * cd /app/apps/crawler && CRAWLER_RUN_SOURCE=scheduled node --import tsx scripts/coban-sync.ts --apply
 30 7 * * * cd /app/apps/crawler && CRAWLER_RUN_SOURCE=scheduled node --import tsx scripts/enhikari-billing.ts --out /app/data/enhikari-alloc.json
 40 7 * * * cd /app/apps/crawler && CRAWLER_RUN_SOURCE=scheduled node --import tsx scripts/enhikari-alloc.ts /app/data/enhikari-alloc.json --apply
+50 7 * * * cd /app/apps/crawler && CRAWLER_RUN_SOURCE=scheduled node --import tsx scripts/onebank-sync.ts

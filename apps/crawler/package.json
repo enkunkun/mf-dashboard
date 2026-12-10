@@ -26,6 +26,7 @@
     "sync:enhikari": "tsx --env-file=../../.env scripts/enhikari-billing.ts",
     "sync:enhikari-alloc": "tsx --env-file=../../.env scripts/enhikari-alloc.ts",
     "sync:paypay": "tsx --env-file=../../.env scripts/paypay-sync.ts",
+    "sync:onebank": "tsx --env-file=../../.env scripts/onebank-sync.ts",
     "famipay:fetch": "tsx --env-file=../../.env scripts/famipay-fetch.ts",
     "sync:famipay": "tsx --env-file=../../.env scripts/famipay-sync.ts",
     "test": "vitest run --project unit",
