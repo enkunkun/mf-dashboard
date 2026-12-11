@@ -1,11 +1,17 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   fillEntryFromDetail,
+  loadSyncedIds,
   normalizeTimelineItem,
   normalizeTimelinePage,
   parseAccounts,
   parseBalanceAmount,
   resolveSyncedIdsPath,
+  saveSyncedIds,
+  shouldSkipMfAccess,
   toOnebankDate,
 } from "./onebank.js";
 
@@ -223,6 +229,91 @@ describe("parseAccounts", () => {
   it("id の無い行は落とす", () => {
     expect(parseAccounts({ data: [{ type: "ai" }] })).toEqual([]);
     expect(parseAccounts({})).toEqual([]);
+  });
+});
+
+describe("loadSyncedIds / saveSyncedIds", () => {
+  function withTempLedger(fn: (ledgerPath: string) => void): void {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "onebank-ledger-test-"));
+    try {
+      fn(path.join(dir, "nested", "onebank-synced-ids.json"));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("保存した台帳を読み戻せる (親ディレクトリも作る)", () => {
+    withTempLedger((ledgerPath) => {
+      saveSyncedIds(ledgerPath, new Set(["bt_test_1", "bt_test_2"]));
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set(["bt_test_1", "bt_test_2"]));
+    });
+  });
+
+  it("1 件ごとに保存すれば、途中の状態がそのまま読み戻せる (逐次保存)", () => {
+    withTempLedger((ledgerPath) => {
+      const synced = new Set<string>();
+      // 登録ループが 1 件成功するたびに保存する使い方を再現する。
+      // 2 件目に進む前にプロセスが落ちても、1 件目は取込済みとして残る。
+      synced.add("bt_test_1");
+      saveSyncedIds(ledgerPath, synced);
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set(["bt_test_1"]));
+
+      synced.add("bt_test_2");
+      saveSyncedIds(ledgerPath, synced);
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set(["bt_test_1", "bt_test_2"]));
+    });
+  });
+
+  it("空の台帳を保存すると読み戻しも空になる (reset のクリア)", () => {
+    withTempLedger((ledgerPath) => {
+      saveSyncedIds(ledgerPath, new Set(["bt_test_1"]));
+      saveSyncedIds(ledgerPath, new Set());
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set());
+    });
+  });
+
+  it("ファイルが無い・壊れている場合は空として扱う", () => {
+    withTempLedger((ledgerPath) => {
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set());
+      fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+      fs.writeFileSync(ledgerPath, "{not json");
+      expect(loadSyncedIds(ledgerPath)).toEqual(new Set());
+    });
+  });
+});
+
+describe("shouldSkipMfAccess", () => {
+  it("未取込 0 件・取込済みあり・apply・reset なし の時だけスキップする", () => {
+    expect(shouldSkipMfAccess({ apply: true, reset: false, targetCount: 0, syncedCount: 2 })).toBe(
+      true,
+    );
+    expect(shouldSkipMfAccess({ apply: true, reset: false, targetCount: 0, syncedCount: 1 })).toBe(
+      true,
+    );
+  });
+
+  it("未取込が残っていればスキップしない", () => {
+    expect(shouldSkipMfAccess({ apply: true, reset: false, targetCount: 1, syncedCount: 2 })).toBe(
+      false,
+    );
+  });
+
+  it("台帳が空 (初回) は口座がまだ無い可能性があるのでスキップしない", () => {
+    expect(shouldSkipMfAccess({ apply: true, reset: false, targetCount: 0, syncedCount: 0 })).toBe(
+      false,
+    );
+  });
+
+  it("reset の時はスキップしない", () => {
+    expect(shouldSkipMfAccess({ apply: true, reset: true, targetCount: 0, syncedCount: 2 })).toBe(
+      false,
+    );
+  });
+
+  it("apply でない時はスキップしない", () => {
+    expect(shouldSkipMfAccess({ apply: false, reset: false, targetCount: 0, syncedCount: 2 })).toBe(
+      false,
+    );
   });
 });
 

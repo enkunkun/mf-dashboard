@@ -4,6 +4,10 @@
  * paypay-import.ts の型: 取得は API (lib/onebank-api.ts) から直接行い、
  * 口座操作と明細登録は lib/mf-manual.ts の共通処理を使う。
  * 重複排除は balance_transaction の id を台帳 (data/onebank-synced-ids.json) に持つ。
+ * 台帳は登録が成功した明細ごとに保存するので、途中でプロセスが落ちても
+ * 登録済みの明細が次回に二重登録されることはない。
+ * 未取込が 0 件で台帳に取込済みがある日は、ブラウザを起動せず残高照合だけで
+ * 終える (shouldSkipMfAccess)。初回や --reset では従来どおり口座確認・作成を行う。
  *
  * この処理は `onebank-sync.ts`（本番の定期取込）からも `runOnebankImport()` として呼ばれる。
  *
@@ -12,13 +16,17 @@
  *   tsx --env-file=../../.env scripts/onebank-import.ts --apply         # MFへ登録
  *   tsx --env-file=../../.env scripts/onebank-import.ts --reset --apply # 口座を作り直して全再取込
  */
-import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { loginWithAuthState } from "../src/auth/login.js";
 import { createBrowserContext } from "../src/browser/context.js";
 import { getCsrfToken } from "../src/hooks/helpers.js";
-import { resolveSyncedIdsPath } from "../src/onebank.js";
+import {
+  loadSyncedIds,
+  resolveSyncedIdsPath,
+  saveSyncedIds,
+  shouldSkipMfAccess,
+} from "../src/onebank.js";
 import type { OnebankEntry } from "../src/onebank.js";
 import {
   createCashFlow,
@@ -52,20 +60,6 @@ export type OnebankImportResult = {
   expectedBalance: number;
 };
 
-function loadSynced(): Set<string> {
-  if (!fs.existsSync(syncedPath)) return new Set();
-  try {
-    return new Set(JSON.parse(fs.readFileSync(syncedPath, "utf8")) as string[]);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveSynced(synced: Set<string>): void {
-  fs.mkdirSync(path.dirname(syncedPath), { recursive: true });
-  fs.writeFileSync(syncedPath, JSON.stringify([...synced], null, 2));
-}
-
 export async function runOnebankImport(
   options: OnebankImportOptions = {},
 ): Promise<OnebankImportResult> {
@@ -79,7 +73,7 @@ export async function runOnebankImport(
     `取込対象 ${entries.length} 件（累積残高の見込み ¥${expectedBalance.toLocaleString()}）`,
   );
 
-  let synced = reset ? new Set<string>() : loadSynced();
+  let synced = reset ? new Set<string>() : loadSyncedIds(syncedPath);
   const targets = entries.filter((e) => !synced.has(e.txId));
   console.log(`未取込 ${targets.length} 件（取込済 ${synced.size}）`);
   for (const e of targets.slice(0, 5)) {
@@ -101,6 +95,20 @@ export async function runOnebankImport(
     return result;
   }
 
+  // 未取込 0 件で口座作成済み (台帳あり) の日はブラウザを起動しない。
+  // 残高照合は呼び出し側 (onebank-sync) が API の値だけで行う。
+  if (
+    shouldSkipMfAccess({
+      apply,
+      reset,
+      targetCount: targets.length,
+      syncedCount: synced.size,
+    })
+  ) {
+    console.log("未取込 0 件のため、MF へのアクセスをスキップします（残高照合のみ）");
+    return result;
+  }
+
   const browser = await chromium.launch({ headless: !process.env.HEADED });
   const context = await createBrowserContext(browser, { useAuthState: true });
   const page = await context.newPage();
@@ -110,7 +118,7 @@ export async function runOnebankImport(
     if (reset) {
       await deleteManualAccount(page, ACCOUNT.name);
       synced = new Set();
-      saveSynced(synced);
+      saveSyncedIds(syncedPath, synced);
       console.log("台帳をクリアしました");
     }
     await ensureManualAccount(page, ACCOUNT);
@@ -139,6 +147,9 @@ export async function runOnebankImport(
       if (res.ok) {
         result.imported++;
         synced.add(e.txId);
+        // 1 件ごとに台帳を保存する: ここで落ちても、この明細は次回「取込済み」
+        // として読み戻されるので二重登録にならない。
+        saveSyncedIds(syncedPath, synced);
         process.stdout.write("OK\n");
       } else {
         result.failed++;
@@ -146,7 +157,6 @@ export async function runOnebankImport(
       }
       await page.waitForTimeout(120);
     }
-    saveSynced(synced);
     console.log(`\n完了: OK=${result.imported} NG=${result.failed}`);
     return result;
   } finally {

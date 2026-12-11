@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 /**
@@ -309,6 +310,53 @@ export function parseBalanceAmount(bodyRaw: unknown): number | null {
  */
 export function resolveSyncedIdsPath(projectRoot: string): string {
   return path.resolve(projectRoot, "data", "onebank-synced-ids.json");
+}
+
+/** 取込済み台帳を読み込む。ファイルが無い・壊れている場合は空として扱う。 */
+export function loadSyncedIds(filePath: string): Set<string> {
+  if (!fs.existsSync(filePath)) return new Set();
+  try {
+    return new Set(JSON.parse(fs.readFileSync(filePath, "utf8")) as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * 取込済み台帳を保存する。
+ * 登録が成功した明細ごとに呼び出す前提: ループの途中でプロセスが落ちても、
+ * 保存済みの明細は次回「取込済み」として読み戻され、二重登録にならない。
+ */
+export function saveSyncedIds(filePath: string, ids: Set<string>): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, JSON.stringify([...ids], null, 2));
+}
+
+export type MfAccessDecision = {
+  /** --apply の実取込かどうか。 */
+  apply: boolean;
+  /** --reset (口座の作り直し) かどうか。 */
+  reset: boolean;
+  /** 未取込の件数。 */
+  targetCount: number;
+  /** 台帳にある取込済みの件数。 */
+  syncedCount: number;
+};
+
+/**
+ * MF (ブラウザ) へアクセスせず、API 側の残高照合だけで終えてよいか。
+ * 安全側に倒し、次のすべてを満たす時だけ true にする:
+ * - --apply の実取込である (dry-run はもともと MF へ書き込まないので対象外)
+ * - --reset ではない (口座の作り直しには必ずブラウザが要る)
+ * - 未取込が 0 件
+ * - 台帳に取込済みが 1 件以上ある (= 口座は過去の実行で作成済み)
+ * 初回 (台帳が無い・0 件) は MF 口座がまだ無い可能性があるので false にし、
+ * 従来どおり口座の確認・作成を走らせる。
+ */
+export function shouldSkipMfAccess(decision: MfAccessDecision): boolean {
+  return (
+    decision.apply && !decision.reset && decision.targetCount === 0 && decision.syncedCount >= 1
+  );
 }
 
 /** /v1/accounts の応答を口座一覧にする。 */
